@@ -55,10 +55,9 @@ def scan():
         return redirect(url_for('index'))
     
     # Create a scan history record
-    scan_history = ScanHistory(
-        directory=directory,
-        status="in_progress"
-    )
+    scan_history = ScanHistory()
+    scan_history.directory = directory
+    scan_history.status = "in_progress"
     db.session.add(scan_history)
     db.session.commit()
     
@@ -122,12 +121,11 @@ def scan_directory_thread(directory, scan_history_id, daw_type=None):
                     
                     # Add new lyrics
                     for lyric_info in lyrics_data:
-                        lyric = Lyric(
-                            text=lyric_info['text'],
-                            confidence=lyric_info['confidence'],
-                            timestamp=lyric_info['timestamp'],
-                            audio_file_id=audio_file.id
-                        )
+                        lyric = Lyric()
+                        lyric.text = lyric_info['text']
+                        lyric.confidence = lyric_info['confidence']
+                        lyric.timestamp = lyric_info['timestamp']
+                        lyric.audio_file_id = audio_file.id
                         db.session.add(lyric)
                     
                     files_with_lyrics += 1

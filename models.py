@@ -2,7 +2,7 @@ from app import db
 from datetime import datetime
 
 class AudioFile(db.Model):
-    """Model to store information about scanned audio files"""
+    """Model to store information about music project files"""
     id = db.Column(db.Integer, primary_key=True)
     file_path = db.Column(db.String(512), nullable=False)
     file_name = db.Column(db.String(256), nullable=False)
