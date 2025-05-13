@@ -16,8 +16,9 @@
                 <div class="alert alert-info" role="alert">
                     <h4 class="alert-heading"><i class="fas fa-info-circle"></i> How to use this app:</h4>
                     <ol>
-                        <li><strong>First, scan your music folders</strong> using the form below to index your audio files</li>
-                        <li><strong>Then, search for lyrics</strong> you remember to find your projects</li>
+                        <li><strong>First, tell us where your music is stored</strong> by entering the folder location on your computer where you keep your music files (using the form below)</li>
+                        <li><strong>We'll scan those files</strong> to find and index any lyrics in your audio recordings</li>
+                        <li><strong>Then you can search for lyrics</strong> you remember to find your lost music projects</li>
                     </ol>
                     <div class="text-center mt-3">
                         <a href="{{ url_for('search_form') }}" class="btn btn-lg btn-primary">
@@ -47,10 +48,19 @@
             <div class="card-body">
                 <form action="{{ url_for('scan') }}" method="post">
                     <div class="mb-3">
-                        <label for="directory" class="form-label">Directory to scan:</label>
+                        <label for="directory" class="form-label">Where are your music files stored?</label>
                         <input type="text" class="form-control" id="directory" name="directory" 
-                               placeholder="/path/to/music/projects" required>
-                        <div class="form-text">Enter the full path to the directory containing your music project files.</div>
+                               placeholder="/Users/name/Music or C:\Users\name\Music" required>
+                        <div class="form-text">
+                            Enter the folder location on your computer where you keep your music projects.
+                            <br>
+                            <strong>Examples:</strong>
+                            <ul class="mt-2">
+                                <li>Windows: <code>C:\Users\YourName\Music</code> or <code>D:\Music Projects</code></li>
+                                <li>Mac: <code>/Users/YourName/Music</code> or <code>/Users/YourName/Documents/GarageBand</code></li>
+                                <li>Linux: <code>/home/user/Music</code></li>
+                            </ul>
+                        </div>
                     </div>
                     <button type="submit" class="btn btn-primary" id="scan-btn">
                         <i class="fas fa-search"></i> Start Scan
