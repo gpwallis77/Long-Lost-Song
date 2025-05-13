@@ -25,7 +25,7 @@
                             <option value="GarageBand">GarageBand</option>
                             <option value="Logic Pro">Logic Pro</option>
                             <option value="Ableton Live">Ableton Live</option>
-                            <option value="FL Studio">FL Studio</option>
+                            <option value="FL Studio">FL Studio (Fruity Loops)</option>
                             <option value="Pro Tools">Pro Tools</option>
                             <option value="Cubase">Cubase</option>
                             <option value="REAPER">REAPER</option>
@@ -70,7 +70,7 @@
                         </div>
                         <div class="col-6 col-md-3 mb-3">
                             <div class="p-2 border rounded">
-                                <i class="fas fa-music"></i> FL Studio
+                                <i class="fas fa-music"></i> FL Studio (Fruity Loops)
                             </div>
                         </div>
                         <div class="col-6 col-md-3 mb-3">
@@ -163,21 +163,22 @@ document.addEventListener('DOMContentLoaded', function() {
         pollScanStatus();
     {% endif %}
     
-    // Disable the scan button when clicked to prevent duplicate submissions
-    document.getElementById('scan-btn').addEventListener('click', function() {
-        this.disabled = true;
-        this.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Starting Scan...';
-    });
+    // Add loading behavior to the search button
+    var searchBtn = document.querySelector('button[type="submit"]');
+    if (searchBtn) {
+        searchBtn.addEventListener('click', function() {
+            this.disabled = true;
+            this.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Searching...';
+        });
+    }
 });
 
 function pollScanStatus() {
     const progressContainer = document.getElementById('scan-progress-container');
-    const progressBar = document.getElementById('scan-progress-bar');
+    const progressBar = document.querySelector('.progress-bar');
     const statusText = document.getElementById('scan-status-text');
-    const scanningDirectory = document.getElementById('scanning-directory');
     
-    // Make the progress container visible
-    progressContainer.style.display = 'block';
+    // Progress container should already be visible since it's rendered server-side when status is in_progress
     
     // Function to update the UI with scan status
     function updateScanStatus() {
@@ -186,16 +187,18 @@ function pollScanStatus() {
             .then(data => {
                 if (data.in_progress) {
                     // Update progress information
-                    scanningDirectory.textContent = data.current_directory;
-                    
                     const progress = data.total_files > 0 
                         ? Math.round((data.processed_files / data.total_files) * 100) 
                         : 0;
                     
-                    progressBar.style.width = progress + '%';
-                    progressBar.textContent = `${data.processed_files} / ${data.total_files}`;
+                    if (progressBar) {
+                        progressBar.style.width = progress + '%';
+                        progressBar.textContent = `${data.processed_files} / ${data.total_files}`;
+                    }
                     
-                    statusText.textContent = `Processed: ${data.processed_files} / ${data.total_files} files`;
+                    if (statusText) {
+                        statusText.textContent = `Processed: ${data.processed_files} / ${data.total_files} files`;
+                    }
                     
                     // Continue polling
                     setTimeout(updateScanStatus, 1000);
