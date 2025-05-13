@@ -39,6 +39,7 @@ def index():
 def scan():
     """Handle directory scan request"""
     directory = request.form.get('directory', '')
+    daw_type = request.form.get('daw_type', '')
     
     if not directory:
         flash('Please specify a directory to scan', 'danger')
@@ -63,15 +64,21 @@ def scan():
     
     # Start the scan in a background thread
     scan_thread = threading.Thread(target=scan_directory_thread, 
-                                  args=(directory, scan_history.id))
+                                  args=(directory, scan_history.id, daw_type))
     scan_thread.daemon = True
     scan_thread.start()
     
-    flash(f'Started scanning {directory}', 'info')
+    flash(f'Started scanning {directory} for {daw_type or "all DAW"} projects', 'info')
     return redirect(url_for('index'))
 
-def scan_directory_thread(directory, scan_history_id):
-    """Background thread for scanning directory"""
+def scan_directory_thread(directory, scan_history_id, daw_type=None):
+    """Background thread for scanning directory for project files
+    
+    Args:
+        directory: Directory to scan
+        scan_history_id: ID of the scan history record
+        daw_type: Optional DAW type to filter projects by
+    """
     global scanning_status
     
     scanning_status["in_progress"] = True
@@ -80,14 +87,14 @@ def scan_directory_thread(directory, scan_history_id):
     scanning_status["start_time"] = time.time()
     
     try:
-        # Get all audio files in the directory
-        audio_files = audio_processor.scan_directory(directory)
-        scanning_status["total_files"] = len(audio_files)
+        # Get all project files in the directory
+        project_files = audio_processor.scan_directory(directory, daw_type)
+        scanning_status["total_files"] = len(project_files)
         
         files_with_lyrics = 0
         
-        # Process each audio file
-        for idx, file_info in enumerate(audio_files):
+        # Process each project file
+        for idx, file_info in enumerate(project_files):
             try:
                 # Check if the file is already in the database
                 existing_file = AudioFile.query.filter_by(file_path=file_info['file_path']).first()
@@ -104,7 +111,8 @@ def scan_directory_thread(directory, scan_history_id):
                 
                 db.session.commit()
                 
-                # Extract lyrics
+                # Extract lyrics - for future development, we might need a different approach
+                # for extracting lyrics from project files vs audio files
                 lyrics_data = audio_processor.extract_lyrics(file_info['file_path'])
                 
                 if lyrics_data:
@@ -137,7 +145,7 @@ def scan_directory_thread(directory, scan_history_id):
         scan_history = ScanHistory.query.get(scan_history_id)
         if scan_history:
             scan_history.status = "completed"
-            scan_history.files_scanned = len(audio_files)
+            scan_history.files_scanned = len(project_files)
             scan_history.files_with_lyrics = files_with_lyrics
             db.session.commit()
         
@@ -170,18 +178,45 @@ def search_form():
 def search_results():
     """Search for lyrics and return results"""
     query = request.args.get('query', '')
+    directory = request.args.get('directory', '')
+    daw_type = request.args.get('daw_type', '')
     
     if not query:
         return render_template('results.html', results=[], query='')
     
-    # Search in lyrics
-    results = db.session.query(AudioFile).\
-        join(Lyric).\
-        filter(Lyric.text.ilike(f'%{query}%')).\
-        distinct().\
-        all()
+    # If a directory was provided, scan it first
+    if directory:
+        if not os.path.isdir(directory):
+            flash(f'Directory not found: {directory}', 'danger')
+        else:
+            # Only scan if not already scanning
+            if not scanning_status["in_progress"]:
+                # Create a scan history record
+                scan_history = ScanHistory()
+                scan_history.directory = directory
+                scan_history.status = "in_progress"
+                db.session.add(scan_history)
+                db.session.commit()
+                
+                # Start the scan in a background thread
+                scan_thread = threading.Thread(target=scan_directory_thread, 
+                                             args=(directory, scan_history.id, daw_type))
+                scan_thread.daemon = True
+                scan_thread.start()
+                
+                flash(f'Started scanning {directory} for {daw_type or "all DAW"} projects', 'info')
     
-    return render_template('results.html', results=results, query=query)
+    # Build the query
+    query_obj = db.session.query(AudioFile).join(Lyric).filter(Lyric.text.ilike(f'%{query}%'))
+    
+    # Filter by DAW type if specified
+    if daw_type:
+        query_obj = query_obj.filter(AudioFile.daw_type == daw_type)
+    
+    # Get distinct results
+    results = query_obj.distinct().all()
+    
+    return render_template('results.html', results=results, query=query, daw_type=daw_type)
 
 @app.route('/file/<int:file_id>')
 def file_details(file_id):

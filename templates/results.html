@@ -11,7 +11,11 @@
                 </a>
             </div>
             <div class="card-body">
-                <h5>Results for: <span class="text-primary">"{{ query }}"</span></h5>
+                <h5>Results for: <span class="text-primary">"{{ query }}"</span>
+                {% if daw_type %}
+                    in <span class="badge bg-info">{{ daw_type }}</span> projects
+                {% endif %}
+                </h5>
                 
                 {% if results %}
                     <p>Found {{ results|length }} file(s) containing your lyrics.</p>

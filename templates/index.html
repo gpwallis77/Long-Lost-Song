@@ -1,134 +1,146 @@
 {% extends "layout.html" %}
 
 {% block content %}
-<div class="row">
-    <div class="col-md-12">
+<div class="row justify-content-center">
+    <div class="col-md-10">
         <div class="card mb-4">
             <div class="card-header bg-primary text-white">
-                <h2><i class="fas fa-music"></i> Music Project Lyrics Finder</h2>
+                <h2 class="text-center mb-0"><i class="fas fa-music"></i> Find Your Lost Music Projects</h2>
             </div>
             <div class="card-body">
-                <p class="lead">
-                    Can't remember where you saved that music project, but you recall some lyrics you recorded?
-                    This tool helps you locate your audio project files by searching through the lyrics contained within them.
+                <p class="lead text-center mb-4">
+                    Can't remember where you saved that music project, but you recall some lyrics?<br>
+                    We'll help you find it in just two simple steps.
                 </p>
-                
-                <div class="alert alert-info" role="alert">
-                    <h4 class="alert-heading"><i class="fas fa-info-circle"></i> How to use this app:</h4>
-                    <ol>
-                        <li><strong>First, tell us where your music is stored</strong> by entering the folder location on your computer where you keep your music files (using the form below)</li>
-                        <li><strong>We'll scan those files</strong> to find and index any lyrics in your audio recordings</li>
-                        <li><strong>Then you can search for lyrics</strong> you remember to find your lost music projects</li>
-                    </ol>
-                    <div class="text-center mt-3">
-                        <a href="{{ url_for('search_form') }}" class="btn btn-lg btn-primary">
-                            <i class="fas fa-search"></i> Go to Lyrics Search
-                        </a>
-                    </div>
-                </div>
-                
-                <p>
-                    <strong>Supported DAWs:</strong> GarageBand, Logic Pro, Ableton Live, FL Studio, Pro Tools, and more.
-                </p>
-                <p>
-                    <strong>Supported Formats:</strong> WAV, MP3, AIFF, FLAC, and other common audio formats.
-                </p>
-            </div>
-        </div>
-    </div>
-</div>
 
-<div class="row">
-    <!-- Scan Directory Section -->
-    <div class="col-md-6">
-        <div class="card mb-4">
-            <div class="card-header">
-                <h4><i class="fas fa-folder-open"></i> Scan Directory</h4>
-            </div>
-            <div class="card-body">
-                <form action="{{ url_for('scan') }}" method="post">
-                    <div class="mb-3">
-                        <label for="directory" class="form-label">Where are your music files stored?</label>
-                        <input type="text" class="form-control" id="directory" name="directory" 
-                               placeholder="/Users/name/Music or C:\Users\name\Music" required>
-                        <div class="form-text">
-                            Enter the folder location on your computer where you keep your music projects.
-                            <br>
-                            <strong>Examples:</strong>
-                            <ul class="mt-2">
-                                <li>Windows: <code>C:\Users\YourName\Music</code> or <code>D:\Music Projects</code></li>
-                                <li>Mac: <code>/Users/YourName/Music</code> or <code>/Users/YourName/Documents/GarageBand</code></li>
-                                <li>Linux: <code>/home/user/Music</code></li>
-                            </ul>
+                <form action="{{ url_for('search_results') }}" method="get" class="p-3 border rounded bg-light">
+                    <div class="row mb-4">
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                <label for="daw_type" class="form-label fw-bold fs-5">1. What music software did you use?</label>
+                                <select class="form-select form-select-lg" id="daw_type" name="daw_type">
+                                    <option value="">Any/Not Sure</option>
+                                    <option value="GarageBand">GarageBand</option>
+                                    <option value="Logic Pro">Logic Pro</option>
+                                    <option value="Ableton Live">Ableton Live</option>
+                                    <option value="FL Studio">FL Studio</option>
+                                    <option value="Pro Tools">Pro Tools</option>
+                                    <option value="Cubase">Cubase</option>
+                                    <option value="REAPER">REAPER</option>
+                                    <option value="Reason">Reason</option>
+                                    <option value="Studio One">Studio One</option>
+                                    <option value="Bitwig Studio">Bitwig Studio</option>
+                                    <option value="Adobe Audition">Adobe Audition</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                <label for="directory" class="form-label fw-bold fs-5">Where to search:</label>
+                                <input type="text" class="form-control form-control-lg" id="directory" name="directory" 
+                                    placeholder="/Users/name/Music or C:\Users\name\Music">
+                                <div class="form-text">
+                                    Leave blank to search your entire computer (may be slower)
+                                </div>
+                            </div>
                         </div>
                     </div>
-                    <button type="submit" class="btn btn-primary" id="scan-btn">
-                        <i class="fas fa-search"></i> Start Scan
-                    </button>
+                    
+                    <div class="mb-4">
+                        <label for="query" class="form-label fw-bold fs-5">2. What lyrics do you remember?</label>
+                        <textarea class="form-control form-control-lg" id="query" name="query" 
+                            placeholder="Type any lyrics you remember from your project..." rows="3" required></textarea>
+                    </div>
+                    
+                    <div class="text-center">
+                        <button type="submit" class="btn btn-primary btn-lg px-5">
+                            <i class="fas fa-search"></i> Find My Project
+                        </button>
+                    </div>
                 </form>
                 
-                <!-- Scan Progress Display -->
-                {% if scanning_status.in_progress %}
-                <div class="mt-4" id="scan-progress-container">
-                    <h5>Scanning in progress...</h5>
-                    <p>Directory: <code>{{ scanning_status.current_directory }}</code></p>
-                    <div class="progress mb-3">
-                        <div class="progress-bar progress-bar-striped progress-bar-animated" role="progressbar" 
-                             style="width: {{ (scanning_status.processed_files / scanning_status.total_files * 100) if scanning_status.total_files > 0 else 0 }}%">
-                            {{ scanning_status.processed_files }} / {{ scanning_status.total_files }}
+                <!-- Supported DAWs section -->
+                <div class="mt-4">
+                    <h5 class="text-center">Supported Music Production Software</h5>
+                    <div class="row text-center">
+                        <div class="col-6 col-md-3 mb-3">
+                            <div class="p-2 border rounded">
+                                <i class="fas fa-music"></i> GarageBand
+                            </div>
+                        </div>
+                        <div class="col-6 col-md-3 mb-3">
+                            <div class="p-2 border rounded">
+                                <i class="fas fa-music"></i> Logic Pro
+                            </div>
+                        </div>
+                        <div class="col-6 col-md-3 mb-3">
+                            <div class="p-2 border rounded">
+                                <i class="fas fa-music"></i> Ableton Live
+                            </div>
+                        </div>
+                        <div class="col-6 col-md-3 mb-3">
+                            <div class="p-2 border rounded">
+                                <i class="fas fa-music"></i> FL Studio
+                            </div>
+                        </div>
+                        <div class="col-6 col-md-3 mb-3">
+                            <div class="p-2 border rounded">
+                                <i class="fas fa-music"></i> Pro Tools
+                            </div>
+                        </div>
+                        <div class="col-6 col-md-3 mb-3">
+                            <div class="p-2 border rounded">
+                                <i class="fas fa-music"></i> Cubase
+                            </div>
+                        </div>
+                        <div class="col-6 col-md-3 mb-3">
+                            <div class="p-2 border rounded">
+                                <i class="fas fa-music"></i> REAPER
+                            </div>
+                        </div>
+                        <div class="col-6 col-md-3 mb-3">
+                            <div class="p-2 border rounded">
+                                <i class="fas fa-music"></i> Studio One
+                            </div>
                         </div>
                     </div>
-                    <p id="scan-status-text">
-                        Processed: {{ scanning_status.processed_files }} / {{ scanning_status.total_files }} files
-                    </p>
                 </div>
-                {% else %}
-                <div class="mt-4" id="scan-progress-container" style="display: none;">
-                    <h5>Scanning in progress...</h5>
-                    <p>Directory: <code id="scanning-directory"></code></p>
-                    <div class="progress mb-3">
-                        <div id="scan-progress-bar" class="progress-bar progress-bar-striped progress-bar-animated" role="progressbar" 
-                             style="width: 0%">
-                            0 / 0
-                        </div>
-                    </div>
-                    <p id="scan-status-text">Initializing scan...</p>
-                </div>
-                {% endif %}
             </div>
         </div>
         
-        <!-- Clear Database Section -->
-        <div class="card mb-4">
-            <div class="card-header">
-                <h4><i class="fas fa-trash-alt"></i> Database Management</h4>
+        <!-- Scan Progress Display - only show when in progress -->
+        {% if scanning_status.in_progress %}
+        <div class="card mb-4" id="scan-progress-container">
+            <div class="card-header bg-info text-white">
+                <h4><i class="fas fa-sync fa-spin"></i> Search in Progress</h4>
             </div>
             <div class="card-body">
-                <p class="text-warning">
-                    Clear all scanned data from the database. This action cannot be undone.
+                <p>Searching directory: <code>{{ scanning_status.current_directory }}</code></p>
+                <div class="progress mb-3">
+                    <div class="progress-bar progress-bar-striped progress-bar-animated" role="progressbar" 
+                         style="width: {{ (scanning_status.processed_files / scanning_status.total_files * 100) if scanning_status.total_files > 0 else 0 }}%">
+                        {{ scanning_status.processed_files }} / {{ scanning_status.total_files }}
+                    </div>
+                </div>
+                <p id="scan-status-text">
+                    Processed: {{ scanning_status.processed_files }} / {{ scanning_status.total_files }} files
                 </p>
-                <form action="{{ url_for('clear_database') }}" method="post" onsubmit="return confirm('Are you sure you want to clear all data? This cannot be undone.');">
-                    <button type="submit" class="btn btn-danger">
-                        <i class="fas fa-trash-alt"></i> Clear Database
-                    </button>
-                </form>
             </div>
         </div>
-    </div>
-    
-    <!-- Stats and Recent Scans Section -->
-    <div class="col-md-6">
-        <!-- Stats Card -->
+        {% endif %}
+        
+        <!-- Stats Section - only show when there are files -->
+        {% if total_files > 0 %}
         <div class="card mb-4">
-            <div class="card-header">
-                <h4><i class="fas fa-chart-bar"></i> Statistics</h4>
+            <div class="card-header bg-success text-white">
+                <h4><i class="fas fa-chart-bar"></i> Your Project Database</h4>
             </div>
             <div class="card-body">
                 <div class="row text-center">
                     <div class="col-6">
                         <div class="p-3 border rounded mb-3 bg-dark">
                             <h2 class="mb-0">{{ total_files }}</h2>
-                            <p class="mb-0">Total Files</p>
+                            <p class="mb-0">Project Files</p>
                         </div>
                     </div>
                     <div class="col-6">
@@ -139,56 +151,16 @@
                     </div>
                 </div>
                 
-                <div class="mt-3">
-                    <a href="{{ url_for('search_form') }}" class="btn btn-success w-100">
-                        <i class="fas fa-search"></i> Search For Lyrics
-                    </a>
+                <div class="text-center mt-3">
+                    <form action="{{ url_for('clear_database') }}" method="post" onsubmit="return confirm('Are you sure you want to clear all data? This cannot be undone.');" class="d-inline-block">
+                        <button type="submit" class="btn btn-danger">
+                            <i class="fas fa-trash-alt"></i> Clear Database
+                        </button>
+                    </form>
                 </div>
             </div>
         </div>
-        
-        <!-- Recent Scans Card -->
-        <div class="card mb-4">
-            <div class="card-header">
-                <h4><i class="fas fa-history"></i> Recent Scans</h4>
-            </div>
-            <div class="card-body">
-                {% if recent_scans %}
-                <div class="table-responsive">
-                    <table class="table table-hover">
-                        <thead>
-                            <tr>
-                                <th>Directory</th>
-                                <th>Date</th>
-                                <th>Files</th>
-                                <th>Status</th>
-                            </tr>
-                        </thead>
-                        <tbody>
-                            {% for scan in recent_scans %}
-                            <tr>
-                                <td><small class="text-truncate d-inline-block" style="max-width: 150px;">{{ scan.directory }}</small></td>
-                                <td><small>{{ scan.scan_date.strftime('%Y-%m-%d %H:%M') }}</small></td>
-                                <td>{{ scan.files_scanned }}</td>
-                                <td>
-                                    {% if scan.status == 'completed' %}
-                                    <span class="badge bg-success">Completed</span>
-                                    {% elif scan.status == 'in_progress' %}
-                                    <span class="badge bg-warning">In Progress</span>
-                                    {% else %}
-                                    <span class="badge bg-danger" title="{{ scan.error_message }}">Failed</span>
-                                    {% endif %}
-                                </td>
-                            </tr>
-                            {% endfor %}
-                        </tbody>
-                    </table>
-                </div>
-                {% else %}
-                <p class="text-center">No scans performed yet.</p>
-                {% endif %}
-            </div>
-        </div>
+        {% endif %}
     </div>
 </div>
 {% endblock %}
