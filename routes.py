@@ -80,6 +80,8 @@ def scan_directory_thread(directory, scan_history_id, daw_type=None):
     """
     global scanning_status
     
+    logger.info(f"Started scanning directory: {directory} for {daw_type} projects")
+    
     scanning_status["in_progress"] = True
     scanning_status["current_directory"] = directory
     scanning_status["processed_files"] = 0
@@ -172,37 +174,114 @@ def search_form():
     """Display the search form"""
     return render_template('search.html')
 
+def get_default_search_paths_for_daw(daw_type):
+    """Return a list of likely directories to search based on the DAW type"""
+    # Platform-specific paths
+    is_windows = os.name == 'nt'
+    home_dir = os.path.expanduser('~')
+    
+    default_paths = []
+    music_dir = os.path.join(home_dir, 'Music' if not is_windows else 'Music')
+    documents_dir = os.path.join(home_dir, 'Documents' if not is_windows else 'Documents')
+    
+    # Define paths for each DAW type
+    if daw_type == "GarageBand":
+        default_paths = [
+            os.path.join(music_dir, 'GarageBand'),
+            os.path.join(documents_dir, 'GarageBand')
+        ]
+    elif daw_type == "Logic Pro":
+        default_paths = [
+            os.path.join(music_dir, 'Logic'),
+            os.path.join(documents_dir, 'Logic')
+        ]
+    elif daw_type == "Ableton Live":
+        default_paths = [
+            os.path.join(music_dir, 'Ableton'),
+            os.path.join(documents_dir, 'Ableton'),
+            os.path.join(home_dir, 'Ableton Projects')
+        ]
+    elif daw_type == "FL Studio":
+        if is_windows:
+            default_paths = [
+                os.path.join(documents_dir, 'Image-Line', 'FL Studio', 'Projects'),
+                os.path.join(music_dir, 'FL Studio Projects')
+            ]
+        else:
+            default_paths = [
+                os.path.join(documents_dir, 'FL Studio', 'Projects'),
+                os.path.join(music_dir, 'FL Studio Projects')
+            ]
+    elif daw_type == "Pro Tools":
+        default_paths = [
+            os.path.join(documents_dir, 'Pro Tools Projects'),
+            os.path.join(music_dir, 'Pro Tools Projects')
+        ]
+    elif daw_type == "Cubase":
+        default_paths = [
+            os.path.join(documents_dir, 'Steinberg', 'Cubase'),
+            os.path.join(music_dir, 'Cubase Projects')
+        ]
+    elif daw_type == "REAPER":
+        default_paths = [
+            os.path.join(documents_dir, 'REAPER Media'),
+            os.path.join(music_dir, 'REAPER Media')
+        ]
+    else:
+        # Generic paths for other DAWs
+        default_paths = [
+            music_dir,
+            documents_dir,
+            home_dir
+        ]
+    
+    # Add some common locations
+    default_paths.extend([
+        os.path.join(documents_dir, 'Music Projects'),
+        os.path.join(music_dir, 'Projects'),
+    ])
+    
+    # Filter to only directories that exist
+    return [path for path in default_paths if os.path.isdir(path)]
+
 @app.route('/search/results')
 def search_results():
     """Search for lyrics and return results"""
     query = request.args.get('query', '')
-    directory = request.args.get('directory', '')
     daw_type = request.args.get('daw_type', '')
     
-    if not query:
-        return render_template('results.html', results=[], query='')
+    if not query or not daw_type:
+        flash('Please select your music software and enter lyrics to search for', 'warning')
+        return redirect(url_for('index'))
     
-    # If a directory was provided, scan it first
-    if directory:
-        if not os.path.isdir(directory):
-            flash(f'Directory not found: {directory}', 'danger')
-        else:
-            # Only scan if not already scanning
-            if not scanning_status["in_progress"]:
-                # Create a scan history record
-                scan_history = ScanHistory()
-                scan_history.directory = directory
-                scan_history.status = "in_progress"
-                db.session.add(scan_history)
-                db.session.commit()
-                
-                # Start the scan in a background thread
-                scan_thread = threading.Thread(target=scan_directory_thread, 
-                                             args=(directory, scan_history.id, daw_type))
-                scan_thread.daemon = True
-                scan_thread.start()
-                
-                flash(f'Started scanning {directory} for {daw_type or "all DAW"} projects', 'info')
+    # Get default directories to search based on the DAW type
+    search_directories = get_default_search_paths_for_daw(daw_type)
+    
+    if not search_directories:
+        # If no specific directories found, search common music locations
+        home_dir = os.path.expanduser('~')
+        search_directories = [
+            os.path.join(home_dir, 'Music'),
+            os.path.join(home_dir, 'Documents'),
+        ]
+    
+    # Only scan if not already scanning
+    if not scanning_status["in_progress"]:
+        for directory in search_directories:
+            # Create a scan history record
+            scan_history = ScanHistory()
+            scan_history.directory = directory
+            scan_history.status = "in_progress"
+            db.session.add(scan_history)
+            db.session.commit()
+            
+            # Start the scan in a background thread
+            scan_thread = threading.Thread(target=scan_directory_thread, 
+                                         args=(directory, scan_history.id, daw_type))
+            scan_thread.daemon = True
+            scan_thread.start()
+            
+            flash(f'Searching {directory} for {daw_type} projects...', 'info')
     
     # Build the query
     query_obj = db.session.query(AudioFile).join(Lyric).filter(Lyric.text.ilike(f'%{query}%'))

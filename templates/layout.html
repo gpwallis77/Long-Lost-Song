@@ -19,7 +19,7 @@
     <nav class="navbar navbar-expand-lg navbar-dark bg-dark">
         <div class="container">
             <a class="navbar-brand" href="{{ url_for('index') }}">
-                <i class="fas fa-music"></i> Lyrics Finder
+                <i class="fas fa-music"></i> Find My Music Project
             </a>
             <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav" aria-controls="navbarNav" aria-expanded="false" aria-label="Toggle navigation">
                 <span class="navbar-toggler-icon"></span>
@@ -28,12 +28,7 @@
                 <ul class="navbar-nav ms-auto">
                     <li class="nav-item">
                         <a class="nav-link {% if request.path == url_for('index') %}active{% endif %}" href="{{ url_for('index') }}">
-                            <i class="fas fa-folder-open"></i> Scan Folders
-                        </a>
-                    </li>
-                    <li class="nav-item">
-                        <a class="nav-link {% if request.path == url_for('search_form') %}active{% endif %}" href="{{ url_for('search_form') }}">
-                            <i class="fas fa-search"></i> Search Lyrics
+                            <i class="fas fa-home"></i> Home
                         </a>
                     </li>
                 </ul>
@@ -62,7 +57,7 @@
     <!-- Footer -->
     <footer class="bg-dark text-center text-light py-4 mt-5">
         <div class="container">
-            <p class="mb-0">Lyrics Finder &copy; 2023 - Find your music projects by lyrics</p>
+            <p class="mb-0">Find My Music Project &copy; 2023 - Find your lost music projects by lyrics</p>
         </div>
     </footer>
 

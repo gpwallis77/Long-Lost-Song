@@ -12,38 +12,28 @@
                     Can't remember where you saved that music project, but you recall some lyrics?<br>
                     We'll help you find it in just two simple steps.
                 </p>
+                
+                <div class="alert alert-info mb-4">
+                    <i class="fas fa-info-circle"></i> Based on the music software you select, the app will automatically search the default locations where that software typically saves project files. No need to specify folders!
+                </div>
 
                 <form action="{{ url_for('search_results') }}" method="get" class="p-3 border rounded bg-light">
-                    <div class="row mb-4">
-                        <div class="col-md-6">
-                            <div class="mb-3">
-                                <label for="daw_type" class="form-label fw-bold fs-5">1. What music software did you use?</label>
-                                <select class="form-select form-select-lg" id="daw_type" name="daw_type">
-                                    <option value="">Any/Not Sure</option>
-                                    <option value="GarageBand">GarageBand</option>
-                                    <option value="Logic Pro">Logic Pro</option>
-                                    <option value="Ableton Live">Ableton Live</option>
-                                    <option value="FL Studio">FL Studio</option>
-                                    <option value="Pro Tools">Pro Tools</option>
-                                    <option value="Cubase">Cubase</option>
-                                    <option value="REAPER">REAPER</option>
-                                    <option value="Reason">Reason</option>
-                                    <option value="Studio One">Studio One</option>
-                                    <option value="Bitwig Studio">Bitwig Studio</option>
-                                    <option value="Adobe Audition">Adobe Audition</option>
-                                </select>
-                            </div>
-                        </div>
-                        <div class="col-md-6">
-                            <div class="mb-3">
-                                <label for="directory" class="form-label fw-bold fs-5">Where to search:</label>
-                                <input type="text" class="form-control form-control-lg" id="directory" name="directory" 
-                                    placeholder="/Users/name/Music or C:\Users\name\Music">
-                                <div class="form-text">
-                                    Leave blank to search your entire computer (may be slower)
-                                </div>
-                            </div>
-                        </div>
+                    <div class="mb-4">
+                        <label for="daw_type" class="form-label fw-bold fs-5">1. What music software did you use?</label>
+                        <select class="form-select form-select-lg" id="daw_type" name="daw_type" required>
+                            <option value="" disabled selected>Select your music software</option>
+                            <option value="GarageBand">GarageBand</option>
+                            <option value="Logic Pro">Logic Pro</option>
+                            <option value="Ableton Live">Ableton Live</option>
+                            <option value="FL Studio">FL Studio</option>
+                            <option value="Pro Tools">Pro Tools</option>
+                            <option value="Cubase">Cubase</option>
+                            <option value="REAPER">REAPER</option>
+                            <option value="Reason">Reason</option>
+                            <option value="Studio One">Studio One</option>
+                            <option value="Bitwig Studio">Bitwig Studio</option>
+                            <option value="Adobe Audition">Adobe Audition</option>
+                        </select>
                     </div>
                     
                     <div class="mb-4">
