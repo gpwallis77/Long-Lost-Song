@@ -1,0 +1,66 @@
+{% extends "layout.html" %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-8">
+        <div class="card">
+            <div class="card-header">
+                <h3><i class="fas fa-search"></i> Search for Lyrics</h3>
+            </div>
+            <div class="card-body">
+                <form action="{{ url_for('search_results') }}" method="get">
+                    <div class="mb-3">
+                        <label for="query" class="form-label">Remember any lyrics from your project?</label>
+                        <div class="input-group">
+                            <input type="text" class="form-control form-control-lg" id="query" name="query" 
+                                placeholder="Enter lyrics you remember..." required>
+                            <button class="btn btn-primary" type="submit">
+                                <i class="fas fa-search"></i> Search
+                            </button>
+                        </div>
+                        <div class="form-text">
+                            Enter any portion of lyrics you remember. Even a few words might be enough to find your project.
+                        </div>
+                    </div>
+                </form>
+                
+                <div class="mt-4">
+                    <h5>Search Tips:</h5>
+                    <ul>
+                        <li>The more specific your lyrics, the better the results.</li>
+                        <li>Try searching for unique phrases rather than common words.</li>
+                        <li>If you don't get results, try different parts of the lyrics you remember.</li>
+                        <li>Make sure you've scanned the directories where your project files are stored.</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+        
+        <div class="card mt-4">
+            <div class="card-header">
+                <h3><i class="fas fa-info-circle"></i> About Lyrics Search</h3>
+            </div>
+            <div class="card-body">
+                <p>
+                    This tool uses speech recognition technology to extract lyrics from your audio projects.
+                    The search works best with clear vocals and high-quality recordings.
+                </p>
+                <p>
+                    Supported DAWs include GarageBand, Logic Pro, Ableton Live, FL Studio,
+                    Pro Tools, Cubase, REAPER, and more.
+                </p>
+                <p>
+                    For best results, scan all directories where you store your music projects 
+                    before searching.
+                </p>
+                
+                <div class="text-center mt-3">
+                    <a href="{{ url_for('index') }}" class="btn btn-outline-primary">
+                        <i class="fas fa-folder-open"></i> Scan More Directories
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

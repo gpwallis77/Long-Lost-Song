@@ -1,0 +1,79 @@
+/* Custom styles for Lyrics Finder app */
+
+/* Make the main container have a minimum height for better layout on smaller pages */
+body {
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+}
+
+.container {
+    flex: 1;
+}
+
+/* Custom card styling */
+.card {
+    border-radius: 8px;
+    box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+    margin-bottom: 20px;
+}
+
+.card-header {
+    border-top-left-radius: 8px !important;
+    border-top-right-radius: 8px !important;
+}
+
+/* Make audio players look better */
+audio {
+    border-radius: 30px;
+    background-color: rgba(0, 0, 0, 0.2);
+}
+
+/* Style for truncated text with ellipsis */
+.text-truncate {
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+/* Path display */
+code {
+    word-break: break-all;
+    word-wrap: break-word;
+}
+
+/* Custom styling for lyrics blockquotes */
+blockquote.blockquote {
+    border-left: 4px solid var(--bs-primary);
+    padding-left: 1rem;
+    margin-bottom: 1.5rem;
+}
+
+blockquote.blockquote p {
+    font-style: italic;
+}
+
+/* Custom styling for scan history rows */
+.table-hover tbody tr:hover {
+    background-color: rgba(0, 123, 255, 0.1);
+}
+
+/* Make the footer stick to the bottom */
+footer {
+    margin-top: auto;
+}
+
+/* Improve typography */
+h1, h2, h3, h4, h5, h6 {
+    margin-bottom: 1rem;
+}
+
+.lead {
+    font-size: 1.1rem;
+}
+
+/* Custom badge colors for DAW types */
+.badge {
+    font-weight: 500;
+    padding: 0.4em 0.6em;
+}

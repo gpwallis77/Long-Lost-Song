@@ -1,0 +1,107 @@
+{% extends "layout.html" %}
+
+{% block content %}
+<div class="row">
+    <div class="col-md-12">
+        <div class="card mb-4">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <h3><i class="fas fa-file-audio"></i> File Details</h3>
+                <a href="{{ url_for('search_results', query=request.args.get('query', '')) }}" class="btn btn-outline-primary btn-sm">
+                    <i class="fas fa-arrow-left"></i> Back to Results
+                </a>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-6">
+                        <h4>File Information</h4>
+                        <table class="table">
+                            <tr>
+                                <th>File Name:</th>
+                                <td>{{ file.file_name }}</td>
+                            </tr>
+                            <tr>
+                                <th>DAW Type:</th>
+                                <td>
+                                    {% if file.daw_type == "GarageBand" %}
+                                        <span class="badge bg-warning text-dark">GarageBand</span>
+                                    {% elif file.daw_type == "Logic Pro" %}
+                                        <span class="badge bg-danger">Logic Pro</span>
+                                    {% elif file.daw_type == "Ableton Live" %}
+                                        <span class="badge bg-primary">Ableton</span>
+                                    {% elif file.daw_type == "FL Studio" %}
+                                        <span class="badge bg-info">FL Studio</span>
+                                    {% else %}
+                                        <span class="badge bg-secondary">{{ file.daw_type }}</span>
+                                    {% endif %}
+                                </td>
+                            </tr>
+                            <tr>
+                                <th>Format:</th>
+                                <td>{{ file.file_format }}</td>
+                            </tr>
+                            <tr>
+                                <th>Size:</th>
+                                <td>{{ (file.file_size / 1024 / 1024)|round(2) }} MB</td>
+                            </tr>
+                            <tr>
+                                <th>Date Added:</th>
+                                <td>{{ file.date_added.strftime('%Y-%m-%d %H:%M') }}</td>
+                            </tr>
+                            <tr>
+                                <th>Date Modified:</th>
+                                <td>{{ file.date_modified.strftime('%Y-%m-%d %H:%M') }}</td>
+                            </tr>
+                            <tr>
+                                <th>Location:</th>
+                                <td>
+                                    <code class="text-break">{{ file.file_path }}</code>
+                                </td>
+                            </tr>
+                        </table>
+                    </div>
+                    
+                    <div class="col-md-6">
+                        <h4>Audio Preview</h4>
+                        <div class="card mb-3">
+                            <div class="card-body text-center">
+                                <audio controls class="w-100 mb-3">
+                                    <source src="{{ url_for('preview_file', file_id=file.id) }}" type="audio/{{ file.file_format }}">
+                                    Your browser does not support the audio element.
+                                </audio>
+                                
+                                <a href="{{ url_for('preview_file', file_id=file.id) }}" class="btn btn-success" target="_blank">
+                                    <i class="fas fa-download"></i> Download File
+                                </a>
+                                <a href="file://{{ file.file_path }}" class="btn btn-primary">
+                                    <i class="fas fa-folder-open"></i> Open in Folder
+                                </a>
+                            </div>
+                        </div>
+                        
+                        <h4>Detected Lyrics</h4>
+                        <div class="card">
+                            <div class="card-body">
+                                {% if lyrics %}
+                                    {% for lyric in lyrics %}
+                                        <blockquote class="blockquote">
+                                            <p class="mb-0">{{ lyric.text }}</p>
+                                            {% if lyric.timestamp > 0 %}
+                                            <footer class="blockquote-footer">
+                                                Timestamp: {{ lyric.timestamp|round(2) }}s 
+                                                (Confidence: {{ (lyric.confidence * 100)|round(0) }}%)
+                                            </footer>
+                                            {% endif %}
+                                        </blockquote>
+                                    {% endfor %}
+                                {% else %}
+                                    <p class="text-muted">No lyrics detected in this file.</p>
+                                {% endif %}
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
