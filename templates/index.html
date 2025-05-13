@@ -12,6 +12,20 @@
                     Can't remember where you saved that music project, but you recall some lyrics you recorded?
                     This tool helps you locate your audio project files by searching through the lyrics contained within them.
                 </p>
+                
+                <div class="alert alert-info" role="alert">
+                    <h4 class="alert-heading"><i class="fas fa-info-circle"></i> How to use this app:</h4>
+                    <ol>
+                        <li><strong>First, scan your music folders</strong> using the form below to index your audio files</li>
+                        <li><strong>Then, search for lyrics</strong> you remember to find your projects</li>
+                    </ol>
+                    <div class="text-center mt-3">
+                        <a href="{{ url_for('search_form') }}" class="btn btn-lg btn-primary">
+                            <i class="fas fa-search"></i> Go to Lyrics Search
+                        </a>
+                    </div>
+                </div>
+                
                 <p>
                     <strong>Supported DAWs:</strong> GarageBand, Logic Pro, Ableton Live, FL Studio, Pro Tools, and more.
                 </p>

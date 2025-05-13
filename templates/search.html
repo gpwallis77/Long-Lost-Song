@@ -4,18 +4,22 @@
 <div class="row justify-content-center">
     <div class="col-md-8">
         <div class="card">
-            <div class="card-header">
+            <div class="card-header bg-primary text-white">
                 <h3><i class="fas fa-search"></i> Search for Lyrics</h3>
             </div>
             <div class="card-body">
+                <div class="alert alert-warning mb-4">
+                    <i class="fas fa-exclamation-triangle"></i> <strong>Remember:</strong> You need to scan your music folders first before searching. If you haven't done that yet, <a href="{{ url_for('index') }}" class="alert-link">go back to the home page</a> to scan.
+                </div>
+                
                 <form action="{{ url_for('search_results') }}" method="get">
                     <div class="mb-3">
-                        <label for="query" class="form-label">Remember any lyrics from your project?</label>
-                        <div class="input-group">
+                        <label for="query" class="form-label fs-5">Type lyrics you remember from your project:</label>
+                        <div class="input-group input-group-lg">
                             <input type="text" class="form-control form-control-lg" id="query" name="query" 
                                 placeholder="Enter lyrics you remember..." required>
-                            <button class="btn btn-primary" type="submit">
-                                <i class="fas fa-search"></i> Search
+                            <button class="btn btn-primary btn-lg" type="submit">
+                                <i class="fas fa-search"></i> Find My Project
                             </button>
                         </div>
                         <div class="form-text">
