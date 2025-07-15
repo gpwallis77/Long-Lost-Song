@@ -111,3 +111,32 @@ Preferred communication style: Simple, everyday language.
 - **Permissions**: Requires read access to user's music production directories
 
 The application is designed to run on Replit with their authentication system, but can be adapted for other deployment environments with minimal configuration changes.
+
+## Collaboration Setup
+
+### Adding Collaborators (Leila)
+To add Leila as a collaborator to this project:
+
+1. **Use Replit's Share Feature**: Click the "Share" button in the top-right corner of the Replit interface
+2. **Add Collaborator**: Enter Leila's Replit username or email address
+3. **Set Permissions**: Give her "Edit" permissions so she can modify the code
+4. **Documentation**: The `DEVELOPER_GUIDE.md` file contains comprehensive information about:
+   - Project structure and architecture
+   - Key components and how they work
+   - Development workflow and common tasks
+   - Debugging tips and environment setup
+
+### Getting Started for New Developers
+1. Review the `DEVELOPER_GUIDE.md` for technical details
+2. Check the workflow console logs for any issues
+3. Test the authentication flow by logging in/out
+4. Familiarize yourself with the codebase structure
+5. Start with small changes to understand the system
+
+### Recent Changes (Date: 2025-07-15)
+- Added Replit Auth integration with full OAuth2 flow
+- Created landing page for unauthenticated users
+- Protected all routes with authentication decorators
+- Added user profile management in navigation
+- Updated database models to include User and OAuth tables
+- Migrated from SQLite to PostgreSQL for production readiness
