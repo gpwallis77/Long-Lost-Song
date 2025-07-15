@@ -1,0 +1,88 @@
+{% extends "layout.html" %}
+
+{% block title %}Music Project Finder - Find Your Lost Projects{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div class="row justify-content-center">
+        <div class="col-md-8">
+            <div class="text-center mb-5">
+                <h1 class="display-4 mb-4">Music Project Finder</h1>
+                <p class="lead">Never lose your music projects again. Find them by searching for lyrics you remember.</p>
+            </div>
+            
+            <div class="card mb-4">
+                <div class="card-body">
+                    <h3 class="card-title text-center mb-4">How It Works</h3>
+                    <div class="row">
+                        <div class="col-md-4 text-center mb-3">
+                            <div class="mb-3">
+                                <i class="fas fa-music fa-3x text-primary"></i>
+                            </div>
+                            <h5>Select Your Software</h5>
+                            <p>Choose which music production software you used - GarageBand, Logic Pro, FL Studio, or Ableton Live.</p>
+                        </div>
+                        <div class="col-md-4 text-center mb-3">
+                            <div class="mb-3">
+                                <i class="fas fa-microphone fa-3x text-primary"></i>
+                            </div>
+                            <h5>Enter Lyrics</h5>
+                            <p>Type in any lyrics you remember from your project - even just a few words will help.</p>
+                        </div>
+                        <div class="col-md-4 text-center mb-3">
+                            <div class="mb-3">
+                                <i class="fas fa-search fa-3x text-primary"></i>
+                            </div>
+                            <h5>Find Your Project</h5>
+                            <p>We'll search through your project files and find matches based on the lyrics you remember.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="card">
+                <div class="card-body">
+                    <h3 class="card-title text-center mb-4">Supported Software</h3>
+                    <div class="row text-center">
+                        <div class="col-md-3 mb-3">
+                            <div class="mb-2">
+                                <i class="fas fa-circle text-success"></i>
+                            </div>
+                            <strong>GarageBand</strong>
+                            <br><small class="text-muted">.band files</small>
+                        </div>
+                        <div class="col-md-3 mb-3">
+                            <div class="mb-2">
+                                <i class="fas fa-circle text-success"></i>
+                            </div>
+                            <strong>Logic Pro</strong>
+                            <br><small class="text-muted">.logicx files</small>
+                        </div>
+                        <div class="col-md-3 mb-3">
+                            <div class="mb-2">
+                                <i class="fas fa-circle text-success"></i>
+                            </div>
+                            <strong>FL Studio</strong>
+                            <br><small class="text-muted">.flp files</small>
+                        </div>
+                        <div class="col-md-3 mb-3">
+                            <div class="mb-2">
+                                <i class="fas fa-circle text-success"></i>
+                            </div>
+                            <strong>Ableton Live</strong>
+                            <br><small class="text-muted">.als files</small>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="text-center mt-5">
+                <a href="{{ url_for('replit_auth.login') }}" class="btn btn-primary btn-lg">
+                    <i class="fas fa-sign-in-alt me-2"></i>Get Started
+                </a>
+                <p class="text-muted mt-3">Sign in to start finding your lost music projects</p>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

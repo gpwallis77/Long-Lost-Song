@@ -1,0 +1,20 @@
+{% extends "layout.html" %}
+
+{% block title %}Access Denied{% endblock %}
+
+{% block content %}
+<div class="container mt-5">
+    <div class="row justify-content-center">
+        <div class="col-md-8">
+            <div class="card">
+                <div class="card-body text-center">
+                    <h1 class="text-danger">Access Denied</h1>
+                    <p class="lead">You don't have permission to access this page.</p>
+                    <p>Please log in to continue.</p>
+                    <a href="{{ url_for('index') }}" class="btn btn-primary">Go Home</a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

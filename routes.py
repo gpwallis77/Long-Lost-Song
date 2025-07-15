@@ -1,15 +1,25 @@
 import os
 import logging
-from flask import render_template, request, redirect, url_for, flash, jsonify, send_file
+from flask import render_template, request, redirect, url_for, flash, jsonify, send_file, session
 from app import app, db
 from models import AudioFile, Lyric, ScanHistory
 from audio_processor import AudioProcessor
+from replit_auth import require_login, make_replit_blueprint
+from flask_login import current_user
 from sqlalchemy import or_
 import threading
 import time
 
 logger = logging.getLogger(__name__)
 audio_processor = AudioProcessor()
+
+# Register the Replit Auth blueprint
+app.register_blueprint(make_replit_blueprint(), url_prefix="/auth")
+
+# Make session permanent
+@app.before_request
+def make_session_permanent():
+    session.permanent = True
 
 # Global variable to track scanning status
 scanning_status = {
@@ -22,7 +32,12 @@ scanning_status = {
 
 @app.route('/')
 def index():
-    """Home page with scan form and recent scan history"""
+    """Home page - shows landing page for logged out users, search form for logged in users"""
+    if not current_user.is_authenticated:
+        # Show landing page for logged out users
+        return render_template('landing.html')
+    
+    # For logged in users, show the main app
     recent_scans = ScanHistory.query.order_by(ScanHistory.scan_date.desc()).limit(5).all()
     
     # Get stats for the dashboard
@@ -170,6 +185,7 @@ def get_scan_status():
     return jsonify(scanning_status)
 
 @app.route('/search')
+@require_login
 def search_form():
     """Display the search form"""
     return render_template('search.html')
@@ -245,6 +261,7 @@ def get_default_search_paths_for_daw(daw_type):
     return [path for path in default_paths if os.path.isdir(path)]
 
 @app.route('/search/results')
+@require_login
 def search_results():
     """Search for lyrics and return results"""
     query = request.args.get('query', '')
@@ -296,6 +313,7 @@ def search_results():
     return render_template('results.html', results=results, query=query, daw_type=daw_type)
 
 @app.route('/file/<int:file_id>')
+@require_login
 def file_details(file_id):
     """Show details for a specific file"""
     audio_file = AudioFile.query.get_or_404(file_id)
@@ -304,6 +322,7 @@ def file_details(file_id):
     return render_template('file_details.html', file=audio_file, lyrics=lyrics)
 
 @app.route('/preview/<int:file_id>')
+@require_login
 def preview_file(file_id):
     """Stream an audio file for preview"""
     audio_file = AudioFile.query.get_or_404(file_id)
@@ -315,6 +334,7 @@ def preview_file(file_id):
     return send_file(audio_file.file_path)
 
 @app.route('/clear_database', methods=['POST'])
+@require_login
 def clear_database():
     """Clear all data from the database"""
     try:
