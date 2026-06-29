@@ -6,7 +6,7 @@
         <div class="card mb-4">
             <div class="card-header d-flex justify-content-between align-items-center">
                 <h3><i class="fas fa-list"></i> Search Results</h3>
-                <a href="{{ url_for('search_form') }}" class="btn btn-outline-primary btn-sm">
+                <a href="{{ url_for('index') }}" class="btn btn-outline-primary btn-sm">
                     <i class="fas fa-search"></i> New Search
                 </a>
             </div>
@@ -16,87 +16,341 @@
                     in <span class="badge bg-info">{{ daw_type }}</span> projects
                 {% endif %}
                 </h5>
-                
-                {% if results %}
-                    <p>Found {{ results|length }} file(s) containing your lyrics.</p>
+
+                <div id="scan-progress-panel" class="scan-progress-panel {% if not show_progress and not scanning %}d-none{% endif %}" role="region" aria-label="Indexing progress">
+                    <h5 class="text-center mb-3"><i class="fas fa-sync fa-spin"></i> Indexing your projects</h5>
+
+                    <div class="indexing-media-wrap mx-auto mb-3">
+                        <video
+                            id="indexing-video"
+                            class="indexing-media indexing-video"
+                            src="{{ url_for('static', filename='videos/indexing-video.mov') }}"
+                            playsinline
+                            autoplay
+                            preload="auto"
+                        ></video>
+                        <button type="button" id="indexing-unmute-btn" class="indexing-unmute-btn d-none">
+                            <i class="fas fa-volume-up"></i> Tap for sound
+                        </button>
+                        <img
+                            id="indexing-still"
+                            class="indexing-media indexing-still d-none"
+                            src="{{ url_for('static', filename='images/hansel-computer.jpg') }}"
+                            alt="It's in the computer"
+                        >
+                    </div>
+
+                    <p class="text-center text-muted small mb-3">
+                        Keep the Terminal window open until all projects are scanned.
+                    </p>
+                    <div class="progress mb-2">
+                        <div id="scan-progress-bar" class="progress-bar progress-bar-striped progress-bar-animated" role="progressbar" style="width: 0%">0%</div>
+                    </div>
+                    <p id="scan-status-text" class="mb-0 small text-muted text-center">Starting scan...</p>
+                </div>
+
+                <div id="results-container">
+                {% if match_results %}
+                    <p>Found {{ match_results|length }} possible match(es). Check <strong>what the app heard</strong> — wrong matches happen when the AI mishears similar words.</p>
                     <div class="table-responsive">
                         <table class="table table-hover">
                             <thead>
                                 <tr>
                                     <th>File Name</th>
-                                    <th>DAW</th>
-                                    <th>Format</th>
-                                    <th>Modified</th>
+                                    <th>Match strength</th>
+                                    <th>What the app heard</th>
                                     <th>Location</th>
                                     <th>Actions</th>
                                 </tr>
                             </thead>
-                            <tbody>
-                                {% for file in results %}
+                            <tbody id="results-table-body">
+                                {% for item in match_results %}
+                                {% set file = item.file %}
                                 <tr>
                                     <td>{{ file.file_name }}</td>
                                     <td>
-                                        {% if file.daw_type == "GarageBand" %}
-                                            <span class="badge bg-warning text-dark">GarageBand</span>
-                                        {% elif file.daw_type == "Logic Pro" %}
-                                            <span class="badge bg-danger">Logic Pro</span>
-                                        {% elif file.daw_type == "Ableton Live" %}
-                                            <span class="badge bg-primary">Ableton</span>
-                                        {% elif file.daw_type == "FL Studio" %}
-                                            <span class="badge bg-info">FL Studio</span>
-                                        {% else %}
-                                            <span class="badge bg-secondary">{{ file.daw_type }}</span>
-                                        {% endif %}
+                                        <span class="badge bg-primary">{{ item.match_quality }}</span><br>
+                                        {% for word in item.matched_words %}
+                                        <span class="badge bg-success me-1">{{ word }}</span>
+                                        {% endfor %}
                                     </td>
-                                    <td>{{ file.file_format }}</td>
-                                    <td>{{ file.date_modified.strftime('%Y-%m-%d') }}</td>
+                                    <td><small class="text-muted">{{ item.heard_snippet }}</small></td>
                                     <td>
-                                        <small class="text-truncate d-inline-block" style="max-width: 200px;" title="{{ file.file_path }}">
+                                        <small class="text-truncate d-inline-block" style="max-width: 180px;" title="{{ file.file_path }}">
                                             {{ file.file_path }}
                                         </small>
                                     </td>
                                     <td>
-                                        <div class="btn-group" role="group">
-                                            <a href="{{ url_for('file_details', file_id=file.id) }}" class="btn btn-sm btn-outline-info">
-                                                <i class="fas fa-info-circle"></i> Details
-                                            </a>
-                                            <a href="{{ url_for('preview_file', file_id=file.id) }}" class="btn btn-sm btn-outline-success" target="_blank">
-                                                <i class="fas fa-play"></i> Preview
-                                            </a>
-                                        </div>
+                                        <a href="{{ url_for('file_details', file_id=file.id) }}" class="btn btn-sm btn-outline-info">
+                                            <i class="fas fa-info-circle"></i> Details
+                                        </a>
                                     </td>
                                 </tr>
                                 {% endfor %}
                             </tbody>
                         </table>
                     </div>
-                {% else %}
+                {% elif not scanning %}
                     <div class="alert alert-warning" role="alert">
                         <h4 class="alert-heading"><i class="fas fa-exclamation-triangle"></i> No Results Found</h4>
-                        <p>
-                            Sorry, we couldn't find any files containing the lyrics "{{ query }}".
+                        <p>No project matched "{{ query }}" in the text we captured.</p>
+                        {% if index_stats is defined %}
+                        <p class="mb-2">
+                            Indexed <strong>{{ index_stats.total }}</strong> projects;
+                            <strong>{{ index_stats.with_lyrics }}</strong> had transcribed audio.
                         </p>
+                        {% if index_stats.with_lyrics == 0 %}
+                        <p class="text-danger"><strong>Likely issue:</strong> no audio was transcribed.
+                        {% if not ffmpeg_installed %}Install ffmpeg (<code>brew install ffmpeg</code>), then clear the database and search again.{% else %}
+                        Logic may only store links to audio outside the project file — try searching with a shorter phrase like <strong>beaches seashells</strong>.{% endif %}
+                        </p>
+                        {% endif %}
+                        {% endif %}
                         <hr>
-                        <p class="mb-0">
-                            Suggestions:
-                            <ul>
-                                <li>Try different words or phrases from your lyrics</li>
-                                <li>Check if you've scanned the directories where your project files are located</li>
-                                <li>Make sure the audio quality is clear enough for lyrics recognition</li>
-                            </ul>
-                        </p>
+                        {% if index_stats is defined and index_stats.with_lyrics > 0 %}
+                        <p>Your index has <strong>{{ index_stats.with_lyrics }}</strong> projects with lyrics.
+                        If <a href="{{ url_for('browse_indexed', q=query) }}">What the app heard</a> finds your song but this page doesn't,
+                        restart the app and search again (matching was just fixed — no need to re-index).</p>
+                        {% endif %}
+                        <p><strong>Try this next:</strong></p>
+                        <ol class="mb-0">
+                            <li>Open <a href="{{ url_for('browse_indexed', q=query) }}"><strong>What the app heard</strong></a> — search the same phrase there (this already works for you).</li>
+                            <li>Restart app → search again with your phrase (main search now uses the same matching).</li>
+                            <li>Or search just: <strong>neck beaches</strong> or <strong>beaches seashells</strong>.</li>
+                        </ol>
                         <div class="mt-3">
-                            <a href="{{ url_for('search_form') }}" class="btn btn-outline-primary">
-                                <i class="fas fa-search"></i> Try Another Search
+                            <a href="{{ url_for('browse_indexed', q=query) }}" class="btn btn-success btn-lg me-2">
+                                <i class="fas fa-list"></i> Browse all transcripts for this search
                             </a>
-                            <a href="{{ url_for('index') }}" class="btn btn-outline-secondary">
-                                <i class="fas fa-folder-open"></i> Scan More Directories
+                            <a href="{{ url_for('index') }}" class="btn btn-outline-primary">
+                                <i class="fas fa-search"></i> Try Another Search
                             </a>
                         </div>
                     </div>
                 {% endif %}
+                </div>
             </div>
         </div>
     </div>
 </div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+(function() {
+    const query = {{ query|tojson }};
+    const dawType = {{ daw_type|tojson }};
+    const extraDirectory = {{ extra_directory|tojson }};
+    const shouldPoll = {{ 'true' if (show_progress or scanning) else 'false' }};
+
+    if (!shouldPoll) return;
+
+    const panel = document.getElementById('scan-progress-panel');
+    const progressBar = document.getElementById('scan-progress-bar');
+    const statusText = document.getElementById('scan-status-text');
+    const resultsContainer = document.getElementById('results-container');
+    const indexingVideo = document.getElementById('indexing-video');
+    const indexingStill = document.getElementById('indexing-still');
+    const indexingUnmuteBtn = document.getElementById('indexing-unmute-btn');
+
+    panel.classList.remove('d-none');
+
+    function showIndexingStill() {
+        if (indexingVideo) {
+            indexingVideo.classList.add('d-none');
+            indexingVideo.pause();
+        }
+        if (indexingUnmuteBtn) {
+            indexingUnmuteBtn.classList.add('d-none');
+        }
+        if (indexingStill) {
+            indexingStill.classList.remove('d-none');
+        }
+    }
+
+    function playIndexingVideo(withSound) {
+        if (!indexingVideo) return;
+        indexingVideo.loop = false;
+        indexingVideo.muted = !withSound;
+        indexingVideo.volume = 1.0;
+        if (withSound && indexingUnmuteBtn) {
+            indexingUnmuteBtn.classList.add('d-none');
+        }
+        return indexingVideo.play();
+    }
+
+    if (indexingVideo) {
+        indexingVideo.addEventListener('ended', showIndexingStill);
+        indexingVideo.addEventListener('error', showIndexingStill);
+
+        playIndexingVideo(true).catch(function() {
+            playIndexingVideo(false).catch(showIndexingStill);
+            if (indexingUnmuteBtn) {
+                indexingUnmuteBtn.classList.remove('d-none');
+            }
+        });
+
+        if (indexingUnmuteBtn) {
+            indexingUnmuteBtn.addEventListener('click', function() {
+                indexingVideo.currentTime = 0;
+                playIndexingVideo(true).catch(function() {
+                    indexingUnmuteBtn.classList.remove('d-none');
+                });
+            });
+        }
+    }
+
+    function poll() {
+        const params = new URLSearchParams({
+            query: query,
+            daw_type: dawType,
+            format: 'json'
+        });
+        if (extraDirectory) params.set('extra_directory', extraDirectory);
+
+        fetch(`{{ url_for('search_results') }}?${params}`)
+            .then(r => r.json())
+            .then(data => {
+                const total = data.total_files || 0;
+                const processed = data.processed_files || 0;
+                const stemTotal = data.stem_total || 0;
+                const stemIndex = data.stem_index || 0;
+                const chunkTotal = data.chunk_total || 0;
+                const chunkIndex = data.chunk_index || 0;
+
+                let projectFraction = 0;
+                if (stemTotal > 0 && data.scanning) {
+                    const stemDone = Math.max(0, stemIndex - 1);
+                    const chunkFraction = chunkTotal > 0 ? chunkIndex / chunkTotal : 0;
+                    projectFraction = (stemDone + chunkFraction) / stemTotal;
+                }
+                const overall = total > 0
+                    ? (processed + projectFraction) / total
+                    : (data.scanning ? 0.05 : 1);
+                const pct = Math.min(100, Math.round(overall * 100));
+                progressBar.style.width = pct + '%';
+                if (total > 0) {
+                    progressBar.textContent = `${pct}% (${processed}/${total} projects)`;
+                } else {
+                    progressBar.textContent = data.scanning ? 'Finding projects…' : 'Done';
+                }
+
+                if (data.phase === 'discovering') {
+                    statusText.textContent = `Finding projects in: ${data.current_directory || '…'}`;
+                } else if (data.current_stem && stemTotal > 0) {
+                    const chunkNote = chunkTotal > 0 ? `, chunk ${chunkIndex}/${chunkTotal}` : '';
+                    statusText.textContent = `Project ${processed + 1}/${total || '?'}: ${data.current_file || ''} — stem ${stemIndex}/${stemTotal} (${data.current_stem}${chunkNote})`;
+                } else if (data.current_file) {
+                    statusText.textContent = `Listening (${processed}/${total || '?'}): ${data.current_file}`;
+                } else if (data.scanning) {
+                    statusText.textContent = `Processed ${processed} of ${total || '?'} projects…`;
+                } else if (data.scan_incomplete) {
+                    statusText.textContent = `Indexing stopped early at ${processed} of ${total} projects. Check the Terminal window for errors.`;
+                } else if (total > 0) {
+                    statusText.textContent = `Indexing finished: ${processed} of ${total} projects checked.`;
+                } else {
+                    statusText.textContent = 'Indexing complete.';
+                }
+
+                if (data.results && data.results.length > 0) {
+                    renderResults(data.results, data.scanning);
+                } else if (!data.scanning) {
+                    renderNoMatches(data);
+                }
+
+                if (data.scanning) {
+                    setTimeout(poll, 2000);
+                } else if (data.results && data.results.length > 0) {
+                    renderResults(data.results, false);
+                    panel.classList.add('d-none');
+                } else if (!data.scanning) {
+                    panel.classList.remove('d-none');
+                }
+            })
+            .catch(err => {
+                console.error(err);
+                statusText.textContent = 'Error checking status. Retrying...';
+                setTimeout(poll, 3000);
+            });
+    }
+
+    function renderNoMatches(data) {
+        const stats = data.index_stats || {};
+        const processed = data.processed_files || 0;
+        const total = data.total_files || 0;
+        let heading = 'No lyric matches on this search';
+        let lead = `Indexing finished, but no project matched "${query}" in the captured text.`;
+
+        if (data.scan_incomplete) {
+            heading = 'Indexing stopped early';
+            lead = `Only ${processed} of ${total} projects were processed before the scan stopped. Your search may be incomplete. Check the Terminal window for errors, then search again.`;
+        } else if (total > 0 && processed >= total) {
+            lead = `All ${total} projects were checked. None matched "${query}" on this page — that does not mean indexing failed.`;
+        }
+
+        const browseUrl = {{ url_for('browse_indexed')|tojson }} + '?q=' + encodeURIComponent(query);
+        const indexedNote = stats.with_lyrics > 0
+            ? `<p>The app has lyrics from <strong>${stats.with_lyrics}</strong> of <strong>${stats.total}</strong> indexed projects.
+               If your song appears on <a href="${browseUrl}"><strong>What the app heard</strong></a>, open it there — that page uses the same transcripts.</p>`
+            : `<p>No projects had transcribed audio yet. Install ffmpeg if needed, then clear the database and search again.</p>`;
+
+        resultsContainer.innerHTML = `
+            <div class="alert alert-warning" role="alert">
+                <h4 class="alert-heading">${heading}</h4>
+                <p>${lead}</p>
+                ${indexedNote}
+                <div class="mt-3">
+                    <a href="${browseUrl}" class="btn btn-success me-2">
+                        <i class="fas fa-list"></i> What the app heard
+                    </a>
+                    <a href="{{ url_for('index') }}" class="btn btn-outline-primary">Search Again</a>
+                </div>
+            </div>`;
+    }
+
+    function renderResults(results, stillScanning) {
+        const scanningNote = stillScanning
+            ? `<p class="alert alert-info py-2 mb-3"><i class="fas fa-sync fa-spin"></i> Found ${results.length} match(es) so far — still scanning all projects…</p>`
+            : `<p class="mb-3">Found ${results.length} matching project(s).</p>`;
+
+        let rows = results.map(f => {
+            const words = (f.matched_words || []).map(w =>
+                `<span class="badge bg-success me-1">${escapeHtml(w)}</span>`
+            ).join('');
+            const quality = f.match_quality
+                ? `<span class="badge bg-primary">${escapeHtml(f.match_quality)}</span><br>`
+                : '';
+            return `
+            <tr>
+                <td>${escapeHtml(f.file_name)}</td>
+                <td>${quality}${words}</td>
+                <td><small class="text-muted">${escapeHtml(f.heard_snippet || '')}</small></td>
+                <td><small class="text-truncate d-inline-block" style="max-width:180px" title="${escapeHtml(f.file_path)}">${escapeHtml(f.file_path)}</small></td>
+                <td><a href="/file/${f.id}" class="btn btn-sm btn-outline-info"><i class="fas fa-info-circle"></i> Details</a></td>
+            </tr>`;
+        }).join('');
+
+        resultsContainer.innerHTML = `
+            ${scanningNote}
+            <p class="small text-muted">Check "what the app heard" — if it doesn't sound like your lyrics, skip that file.</p>
+            <div class="table-responsive">
+                <table class="table table-hover">
+                    <thead><tr><th>File Name</th><th>Matched words</th><th>What the app heard</th><th>Location</th><th>Actions</th></tr></thead>
+                    <tbody>${rows}</tbody>
+                </table>
+            </div>`;
+        if (!stillScanning) {
+            panel.classList.add('d-none');
+        }
+    }
+
+    function escapeHtml(text) {
+        const div = document.createElement('div');
+        div.textContent = text || '';
+        return div.innerHTML;
+    }
+
+    poll();
+})();
+</script>
 {% endblock %}

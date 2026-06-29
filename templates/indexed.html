@@ -1,0 +1,98 @@
+{% extends "layout.html" %}
+
+{% block content %}
+<div class="card">
+    <div class="card-header d-flex justify-content-between align-items-center">
+        <h3><i class="fas fa-list"></i> What the app heard</h3>
+        <a href="{{ url_for('index') }}" class="btn btn-sm btn-outline-primary">Back to search</a>
+    </div>
+    <div class="card-body">
+        <p>
+            Indexed <strong>{{ stats.total }}</strong> projects.
+            <strong>{{ stats.with_lyrics }}</strong> had audio the app could transcribe.
+            Each project is listened to from <strong>start to finish</strong> using an accuracy-focused speech model.
+        </p>
+        {% if stats.with_lyrics == 0 %}
+        <div class="alert alert-danger">
+            No lyrics were captured. Audio may be missing inside project files, or only MIDI (no vocals recorded).
+        </div>
+        {% else %}
+        <div class="alert alert-success">
+            <strong>Found your song here?</strong> Use the search box below to filter this list.
+            The project <strong>file path</strong> under each name is where it lives on your Mac — open that in Logic.
+        </div>
+        <form method="get" action="{{ url_for('browse_indexed') }}" class="mb-2">
+            <input type="text" class="form-control form-control-lg" name="q" id="filter"
+                placeholder="Search all transcripts (e.g. neck beaches seashells)"
+                value="{{ filter_query or '' }}" autofocus>
+        </form>
+        <p id="match-count" class="text-muted small mb-3">
+            {% if search_words %}
+            Showing projects that contain words from your search. Best matches listed first.
+            {% else %}
+            Type words from your song and press Enter.
+            {% endif %}
+        </p>
+        <div id="project-list">
+            {% for item in projects %}
+            <div class="border rounded p-3 mb-2 project-item" data-text="{{ item.preview|lower }}">
+                <strong>{{ item.file_name }}</strong>
+                {% if item.word_hits %}
+                <span class="badge bg-success ms-2">{{ item.word_hits }} word match(es)</span>
+                {% endif %}
+                <br><small class="text-muted text-break">{{ item.file_path }}</small>
+                {% if item.preview %}
+                <p class="mb-0 mt-2 small transcript"><em>{{ item.preview }}</em></p>
+                <button type="button" class="btn btn-sm btn-outline-secondary mt-2 copy-path" data-path="{{ item.file_path }}">
+                    <i class="fas fa-copy"></i> Copy path
+                </button>
+                <a href="{{ url_for('file_details', file_id=item.id) }}" class="btn btn-sm btn-outline-info mt-2">Full transcript</a>
+                {% else %}
+                <p class="mb-0 mt-2 text-warning small">No transcribed audio for this project.</p>
+                {% endif %}
+            </div>
+            {% endfor %}
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+function applyFilter() {
+    const q = document.getElementById('filter').value.toLowerCase().trim();
+    const words = q.split(/\s+/).filter(Boolean);
+    let shown = 0;
+    document.querySelectorAll('.project-item').forEach(el => {
+        const text = el.dataset.text || '';
+        const match = !words.length || words.every(w => text.includes(w));
+        el.style.display = match ? '' : 'none';
+        if (match) shown++;
+    });
+    const countEl = document.getElementById('match-count');
+    if (countEl) {
+        countEl.textContent = words.length
+            ? `${shown} project(s) contain "${words.join(' ')}"`
+            : `Showing all ${document.querySelectorAll('.project-item').length} projects`;
+    }
+}
+
+document.getElementById('filter')?.addEventListener('keydown', function(e) {
+    if (e.key === 'Enter') {
+        e.preventDefault();
+        this.form.submit();
+    }
+});
+document.getElementById('filter')?.addEventListener('input', applyFilter);
+if (!{{ (filter_query or '')|tojson }}) applyFilter();
+
+document.querySelectorAll('.copy-path').forEach(btn => {
+    btn.addEventListener('click', function() {
+        navigator.clipboard.writeText(this.dataset.path);
+        this.textContent = 'Copied!';
+        setTimeout(() => { this.innerHTML = '<i class="fas fa-copy"></i> Copy path'; }, 2000);
+    });
+});
+</script>
+{% endblock %}

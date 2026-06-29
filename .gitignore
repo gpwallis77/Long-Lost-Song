@@ -1,0 +1,37 @@
+# Python
+.venv/
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.mypy_cache/
+
+# Local app data
+instance/
+*.db
+lyrics_finder.db
+
+# Build output (upload zip via GitHub Releases instead)
+dist/
+
+# macOS
+.DS_Store
+.AppleDouble
+.LSOverride
+
+# Editor / tooling
+.config/
+.local/
+.replit
+.idea/
+.vscode/
+
+# Large media — keep locally; run COPY-MEDIA.command after clone
+static/videos/*.mov
+static/videos/*.mp4
+
+# Old duplicate folder
+Long-Lost-Music 2/
+
+# Screenshots / misc
+Screen Shot*.png

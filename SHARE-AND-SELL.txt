@@ -1,0 +1,40 @@
+LONG LOST SONG — share & sell
+===========================
+
+FOR YOUR FRIEND (no Homebrew, no Command Line Tools)
+----------------------------------------------------
+YOU (once, on your Mac):
+  1. Make sure you have ffmpeg:  brew install ffmpeg
+  2. Double-click BUILD-APP.command (wait 15–25 min — it bakes everything in)
+  3. Send dist/Long-Lost-Song-mac.zip (AirDrop or Google Drive — too big for most email)
+
+YOUR FRIEND:
+  1. Unzip
+  2. Double-click Long Lost Song.app
+  3. Leave Terminal open, use the browser — that's it
+
+If macOS blocks the app: right-click → Open → Open.
+
+
+YOU STILL USE (for yourself)
+----------------------------
+  SETUP-FIRST.command  →  START-APP.command
+  (Only needed when developing, not for the zip you send.)
+
+
+BUILD TIPS
+----------
+• Build on the same Mac type they have (Apple Silicon MacBook → build on yours).
+• Re-run BUILD-APP.command after any code changes before sending a new zip.
+
+
+SELLING AT $5.99
+----------------
+Gumroad / Lemon Squeezy → upload Long-Lost-Song-mac.zip → $5.99
+
+Replace Zoolander video/image before public sale (copyright).
+
+
+WHY THE ZIP IS BIG (~1 GB)
+--------------------------
+It includes speech-recognition AI + audio tools so buyers install nothing.

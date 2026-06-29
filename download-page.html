@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Long Lost Song — Download</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #0f1115;
+      --card: #1a1f2b;
+      --text: #f2f2f2;
+      --muted: #a8b0c0;
+      --accent: #ffb347;
+      --line: #2d3548;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: Georgia, "Times New Roman", serif;
+      background: radial-gradient(circle at top, #1b2233, var(--bg));
+      color: var(--text);
+      line-height: 1.6;
+    }
+    main {
+      max-width: 720px;
+      margin: 0 auto;
+      padding: 48px 24px 80px;
+    }
+    h1 {
+      font-size: 2.4rem;
+      margin: 0 0 8px;
+      letter-spacing: 0.02em;
+    }
+    .tagline { color: var(--muted); margin-bottom: 32px; }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      padding: 24px;
+      margin-bottom: 20px;
+    }
+    .btn {
+      display: inline-block;
+      background: var(--accent);
+      color: #1a1200;
+      text-decoration: none;
+      font-weight: bold;
+      padding: 14px 22px;
+      border-radius: 999px;
+      margin-top: 8px;
+    }
+    .btn.disabled {
+      background: #555;
+      color: #ccc;
+      pointer-events: none;
+    }
+    ol, ul { padding-left: 1.2rem; }
+    li { margin: 8px 0; }
+    code {
+      font-family: Menlo, Monaco, monospace;
+      background: #0b0d12;
+      padding: 2px 6px;
+      border-radius: 6px;
+    }
+    .note {
+      color: var(--muted);
+      font-size: 0.95rem;
+    }
+    .warn {
+      border-left: 4px solid var(--accent);
+      padding-left: 14px;
+      margin-top: 12px;
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>Long Lost Song</h1>
+    <p class="tagline">Search your Logic, GarageBand, and other DAW projects by lyrics.</p>
+
+    <section class="card">
+      <h2>Download for Mac</h2>
+      <p>Everything is in one zip. No Homebrew. No Command Line Tools. No setup wizard.</p>
+      <!-- Replace the href below with your Google Drive, Dropbox, or Gumroad file link -->
+      <a class="btn disabled" id="download-link" href="#">Download Long-Lost-Song-mac.zip</a>
+      <p class="note warn">
+        <strong>You (Gabriel):</strong> edit this page and replace the button link with your real download URL after BUILD-APP.command finishes.
+      </p>
+      <p class="note">File size is about 1 GB. Use AirDrop or Google Drive — email usually blocks it.</p>
+    </section>
+
+    <section class="card">
+      <h2>How to use it</h2>
+      <ol>
+        <li>Download and unzip <code>Long-Lost-Song-mac.zip</code>.</li>
+        <li>Double-click <code>Long Lost Song.app</code>.</li>
+        <li>When Terminal opens, leave it open. Your browser opens to the app.</li>
+        <li>Type lyrics you remember and search your projects.</li>
+      </ol>
+    </section>
+
+    <section class="card">
+      <h2>Requirements</h2>
+      <ul>
+        <li>Mac with Apple Silicon (M1/M2/M3/M4) — build must match your Mac type</li>
+        <li>macOS 12 or later recommended</li>
+        <li>Logic / GarageBand projects stored in your Music folder</li>
+      </ul>
+    </section>
+
+    <section class="card">
+      <h2>If something goes wrong</h2>
+      <ul>
+        <li><strong>“App is damaged”</strong> — Right-click the app → Open → Open anyway.</li>
+        <li><strong>Missing built-in tools</strong> — Download a fresh copy of the zip.</li>
+        <li><strong>First search is slow</strong> — Normal. It transcribes audio the first time.</li>
+        <li><strong>Music folder access</strong> — Allow access when macOS asks.</li>
+      </ul>
+    </section>
+  </main>
+</body>
+</html>

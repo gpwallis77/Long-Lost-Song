@@ -6,8 +6,8 @@
         <div class="card mb-4">
             <div class="card-header d-flex justify-content-between align-items-center">
                 <h3><i class="fas fa-file-audio"></i> File Details</h3>
-                <a href="{{ url_for('search_results', query=request.args.get('query', '')) }}" class="btn btn-outline-primary btn-sm">
-                    <i class="fas fa-arrow-left"></i> Back to Results
+                <a href="{{ url_for('browse_indexed') }}" class="btn btn-outline-primary btn-sm">
+                    <i class="fas fa-arrow-left"></i> Back
                 </a>
             </div>
             <div class="card-body">
@@ -21,19 +21,7 @@
                             </tr>
                             <tr>
                                 <th>DAW Type:</th>
-                                <td>
-                                    {% if file.daw_type == "GarageBand" %}
-                                        <span class="badge bg-warning text-dark">GarageBand</span>
-                                    {% elif file.daw_type == "Logic Pro" %}
-                                        <span class="badge bg-danger">Logic Pro</span>
-                                    {% elif file.daw_type == "Ableton Live" %}
-                                        <span class="badge bg-primary">Ableton</span>
-                                    {% elif file.daw_type == "FL Studio" %}
-                                        <span class="badge bg-info">FL Studio</span>
-                                    {% else %}
-                                        <span class="badge bg-secondary">{{ file.daw_type }}</span>
-                                    {% endif %}
-                                </td>
+                                <td><span class="badge bg-secondary">{{ file.daw_type }}</span></td>
                             </tr>
                             <tr>
                                 <th>Format:</th>
@@ -44,51 +32,66 @@
                                 <td>{{ (file.file_size / 1024 / 1024)|round(2) }} MB</td>
                             </tr>
                             <tr>
-                                <th>Date Added:</th>
-                                <td>{{ file.date_added.strftime('%Y-%m-%d %H:%M') }}</td>
-                            </tr>
-                            <tr>
                                 <th>Date Modified:</th>
-                                <td>{{ file.date_modified.strftime('%Y-%m-%d %H:%M') }}</td>
+                                <td>{{ file.date_modified.strftime('%Y-%m-%d %H:%M') if file.date_modified else '—' }}</td>
                             </tr>
                             <tr>
                                 <th>Location:</th>
-                                <td>
-                                    <code class="text-break">{{ file.file_path }}</code>
-                                </td>
+                                <td><code class="text-break">{{ file.file_path }}</code></td>
                             </tr>
                         </table>
+                        <button type="button" class="btn btn-primary copy-path-btn" data-path="{{ file.file_path }}">
+                            <i class="fas fa-copy"></i> Copy project path
+                        </button>
                     </div>
-                    
+
                     <div class="col-md-6">
                         <h4>Audio Preview</h4>
                         <div class="card mb-3">
                             <div class="card-body text-center">
-                                <audio controls class="w-100 mb-3">
-                                    <source src="{{ url_for('preview_file', file_id=file.id) }}" type="audio/{{ file.file_format }}">
+                                {% if preview_tracks %}
+                                {% if preview_tracks|length > 1 %}
+                                <label for="track-select" class="form-label small text-muted">Audio inside this project:</label>
+                                <select id="track-select" class="form-select mb-3">
+                                    {% for track in preview_tracks %}
+                                    <option value="{{ track.index }}" data-mime="{{ track.mime }}">
+                                        {{ track.name }}
+                                    </option>
+                                    {% endfor %}
+                                </select>
+                                {% else %}
+                                <p class="small text-muted mb-2">Playing longest take: {{ preview_tracks[0].name }}</p>
+                                {% endif %}
+                                <audio id="preview-player" controls class="w-100 mb-3" preload="metadata">
+                                    <source id="preview-source"
+                                        src="{{ url_for('preview_file', file_id=file.id, track=0) }}"
+                                        type="{{ preview_tracks[0].mime }}">
                                     Your browser does not support the audio element.
                                 </audio>
-                                
-                                <a href="{{ url_for('preview_file', file_id=file.id) }}" class="btn btn-success" target="_blank">
-                                    <i class="fas fa-download"></i> Download File
+                                <a id="preview-download" href="{{ url_for('preview_file', file_id=file.id, track=0) }}"
+                                   class="btn btn-success" target="_blank">
+                                    <i class="fas fa-download"></i> Download audio
                                 </a>
-                                <a href="file://{{ file.file_path }}" class="btn btn-primary">
-                                    <i class="fas fa-folder-open"></i> Open in Folder
-                                </a>
+                                {% else %}
+                                <p class="text-muted mb-0">No playable audio files found inside this project.</p>
+                                {% endif %}
                             </div>
                         </div>
-                        
-                        <h4>Detected Lyrics</h4>
+
+                        <h4>Full transcript</h4>
                         <div class="card">
                             <div class="card-body">
                                 {% if lyrics %}
+                                    <p class="small text-muted mb-3">Everything the app heard in this project:</p>
+                                    <div class="p-3 bg-dark rounded mb-3" style="max-height: 400px; overflow-y: auto;">
+                                        <em>{{ lyrics|map(attribute='text')|join(' ') }}</em>
+                                    </div>
                                     {% for lyric in lyrics %}
-                                        <blockquote class="blockquote">
+                                        <blockquote class="blockquote small">
                                             <p class="mb-0">{{ lyric.text }}</p>
                                             {% if lyric.timestamp > 0 %}
                                             <footer class="blockquote-footer">
-                                                Timestamp: {{ lyric.timestamp|round(2) }}s 
-                                                (Confidence: {{ (lyric.confidence * 100)|round(0) }}%)
+                                                at {{ lyric.timestamp|round(1) }}s
                                             </footer>
                                             {% endif %}
                                         </blockquote>
@@ -104,4 +107,40 @@
         </div>
     </div>
 </div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+(function() {
+    const select = document.getElementById('track-select');
+    const player = document.getElementById('preview-player');
+    const source = document.getElementById('preview-source');
+    const download = document.getElementById('preview-download');
+    const baseUrl = "{{ url_for('preview_file', file_id=file.id) }}";
+
+    if (select && player && source) {
+        select.addEventListener('change', function() {
+            const option = select.options[select.selectedIndex];
+            const track = option.value;
+            const mime = option.dataset.mime;
+            source.src = baseUrl + '?track=' + track;
+            source.type = mime;
+            player.load();
+            if (download) {
+                download.href = baseUrl + '?track=' + track;
+            }
+        });
+    }
+
+    document.querySelectorAll('.copy-path-btn').forEach(btn => {
+        btn.addEventListener('click', function() {
+            navigator.clipboard.writeText(this.dataset.path);
+            this.textContent = 'Copied!';
+            setTimeout(() => {
+                this.innerHTML = '<i class="fas fa-copy"></i> Copy project path';
+            }, 2000);
+        });
+    });
+})();
+</script>
 {% endblock %}

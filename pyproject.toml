@@ -1,22 +1,28 @@
 [project]
-name = "repl-nix-workspace"
+name = "long-lost-music"
 version = "0.1.0"
-description = "Add your description here"
-requires-python = ">=3.11"
+description = "Find lost DAW projects by searching lyrics you remember"
+requires-python = ">=3.9"
 dependencies = [
     "email-validator>=2.2.0",
     "flask-dance>=7.1.0",
     "flask>=3.1.1",
     "flask-sqlalchemy>=3.1.1",
     "gunicorn>=23.0.0",
-    "librosa>=0.11.0",
     "oauthlib>=3.3.1",
-    "psycopg2-binary>=2.9.10",
+    "openai-whisper>=20240930",
     "pydub>=0.25.1",
     "pyjwt>=2.10.1",
-    "python-magic>=0.4.27",
-    "speechrecognition>=3.14.3",
     "sqlalchemy>=2.0.40",
     "flask-login>=0.6.3",
     "werkzeug>=3.1.3",
 ]
+
+[build-system]
+requires = ["setuptools>=61.0"]
+build-backend = "setuptools.build_meta"
+
+# Flask app — not a Python package layout. Prevents setuptools
+# from treating static/ and templates/ as installable packages.
+[tool.setuptools]
+packages = []

@@ -3,10 +3,15 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Lyrics Finder - Find your music by lyrics</title>
+    <title>Long Lost Song</title>
     
     <!-- Bootstrap CSS (Replit-themed) -->
     <link rel="stylesheet" href="https://cdn.replit.com/agent/bootstrap-agent-dark-theme.min.css">
+    
+    <!-- Retro display font -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Righteous&family=Space+Mono:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
     
     <!-- Font Awesome for icons -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
@@ -18,8 +23,8 @@
     <!-- Navigation -->
     <nav class="navbar navbar-expand-lg navbar-dark bg-dark">
         <div class="container">
-            <a class="navbar-brand" href="{{ url_for('index') }}">
-                <i class="fas fa-music"></i> Find My Music Project
+            <a class="navbar-brand app-brand" href="{{ url_for('index') }}">
+                Long Lost Song
             </a>
             <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav" aria-controls="navbarNav" aria-expanded="false" aria-label="Toggle navigation">
                 <span class="navbar-toggler-icon"></span>
@@ -31,7 +36,12 @@
                             <i class="fas fa-home"></i> Home
                         </a>
                     </li>
-                    {% if current_user.is_authenticated %}
+                    <li class="nav-item">
+                        <a class="nav-link {% if request.path == url_for('browse_indexed') %}active{% endif %}" href="{{ url_for('browse_indexed') }}">
+                            <i class="fas fa-list"></i> What the app heard
+                        </a>
+                    </li>
+                    {% if current_user.is_authenticated and not local_mode|default(false) %}
                         <li class="nav-item dropdown">
                             <a class="nav-link dropdown-toggle" href="#" id="navbarDropdown" role="button" data-bs-toggle="dropdown" aria-expanded="false">
                                 {% if current_user.profile_image_url %}
@@ -74,7 +84,7 @@
     <!-- Footer -->
     <footer class="bg-dark text-center text-light py-4 mt-5">
         <div class="container">
-            <p class="mb-0">Find My Music Project &copy; 2023 - Find your lost music projects by lyrics</p>
+            <p class="mb-0 app-brand-footer">Long Lost Song &copy; 2026</p>
         </div>
     </footer>
 

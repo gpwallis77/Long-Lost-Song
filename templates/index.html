@@ -3,9 +3,18 @@
 {% block content %}
 <div class="row justify-content-center">
     <div class="col-md-10">
+        <div class="home-hero text-center mb-4">
+            <img
+                src="{{ url_for('static', filename='images/hansel-computer.jpg') }}"
+                alt="Hansel looking into the computer"
+                class="home-hero-image img-fluid rounded shadow"
+            >
+            <p class="home-hero-caption mt-3 mb-0">It's in the computer</p>
+        </div>
+
         <div class="card mb-4">
             <div class="card-header bg-primary text-white">
-                <h2 class="text-center mb-0"><i class="fas fa-music"></i> Find Your Lost Music Projects</h2>
+                <h2 class="text-center mb-0 app-brand app-brand-card">Long Lost Song</h2>
             </div>
             <div class="card-body">
                 <p class="lead text-center mb-4">
@@ -14,7 +23,9 @@
                 </p>
                 
                 <div class="alert alert-info mb-4">
-                    <i class="fas fa-info-circle"></i> Based on the music software you select, the app will automatically search the default locations where that software typically saves project files. No need to specify folders!
+                    <i class="fas fa-info-circle"></i>
+                    <strong>Every stem:</strong> the app listens to <em>every</em> audio file inside each project, start to finish, and transcribes any vocals it finds.
+                    Projects with many stems take longer. After upgrades, search again to re-index.
                 </div>
 
                 <form action="{{ url_for('search_results') }}" method="get" class="p-3 border rounded bg-light">
@@ -39,15 +50,33 @@
                     <div class="mb-4">
                         <label for="query" class="form-label fw-bold fs-5">2. What lyrics do you remember?</label>
                         <textarea class="form-control form-control-lg" id="query" name="query" 
-                            placeholder="Type any lyrics you remember from your project..." rows="3" required></textarea>
+                            placeholder="Use distinctive words from your song (e.g. beaches seashells) — avoids wrong matches" rows="3" required></textarea>
+                        <div class="form-text">Tip: search 2–3 unusual words from your line, not the whole sentence. Common words like "live", "you", "with" cause false matches.</div>
+                    </div>
+
+                    <div class="mb-4">
+                        <label for="extra_directory" class="form-label fw-bold">Optional: only if you want a faster search</label>
+                        <input type="text" class="form-control" id="extra_directory" name="extra_directory"
+                            placeholder="Leave blank to search all default Logic locations">
+                        <div class="form-text">
+                            Leave this empty if you're not sure where the file is — that's the normal way to use this app.
+                            Only fill it in if you happen to know a specific folder and want to speed things up.
+                        </div>
                     </div>
                     
                     <div class="text-center">
                         <button type="submit" class="btn btn-primary btn-lg px-5">
-                            <i class="fas fa-search"></i> Find My Project
+                            <i class="fas fa-search"></i> Find My Song
                         </button>
                     </div>
                 </form>
+
+                <div class="text-center mt-3">
+                    <a href="{{ url_for('browse_indexed') }}" class="btn btn-outline-secondary btn-lg">
+                        <i class="fas fa-list"></i> See what the app heard
+                        {% if total_files > 0 %}({{ files_with_lyrics }} of {{ total_files }} projects){% endif %}
+                    </a>
+                </div>
                 
                 <!-- Supported DAWs section -->
                 <div class="mt-4">
@@ -158,17 +187,15 @@
 {% block scripts %}
 <script>
 document.addEventListener('DOMContentLoaded', function() {
-    // Only activate scan status polling if a scan is in progress
     {% if scanning_status.in_progress %}
         pollScanStatus();
     {% endif %}
     
-    // Add loading behavior to the search button
+    var searchForm = document.querySelector('form[action*="search"]');
     var searchBtn = document.querySelector('button[type="submit"]');
-    if (searchBtn) {
-        searchBtn.addEventListener('click', function() {
-            this.disabled = true;
-            this.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Searching...';
+    if (searchForm && searchBtn) {
+        searchForm.addEventListener('submit', function() {
+            searchBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Starting search...';
         });
     }
 });
@@ -178,15 +205,11 @@ function pollScanStatus() {
     const progressBar = document.querySelector('.progress-bar');
     const statusText = document.getElementById('scan-status-text');
     
-    // Progress container should already be visible since it's rendered server-side when status is in_progress
-    
-    // Function to update the UI with scan status
     function updateScanStatus() {
         fetch('/scan_status')
             .then(response => response.json())
             .then(data => {
                 if (data.in_progress) {
-                    // Update progress information
                     const progress = data.total_files > 0 
                         ? Math.round((data.processed_files / data.total_files) * 100) 
                         : 0;
@@ -200,10 +223,8 @@ function pollScanStatus() {
                         statusText.textContent = `Processed: ${data.processed_files} / ${data.total_files} files`;
                     }
                     
-                    // Continue polling
                     setTimeout(updateScanStatus, 1000);
                 } else {
-                    // Scan is complete, refresh the page after a short delay
                     statusText.textContent = 'Scan completed. Refreshing page...';
                     setTimeout(() => {
                         window.location.reload();
@@ -219,7 +240,6 @@ function pollScanStatus() {
             });
     }
     
-    // Start polling
     updateScanStatus();
 }
 </script>

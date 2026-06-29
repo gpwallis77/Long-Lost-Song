@@ -1,0 +1,8 @@
+If setup failed with "Multiple top-level packages" or "build editable":
+  → You ran an older setup. Use the current SETUP-FIRST.command.
+  → It installs from requirements.txt, NOT "pip install -e ."
+
+Steps:
+  1. Double-click SETUP-FIRST.command (wait until "Setup complete!" with no errors above)
+  2. Double-click START-APP.command
+  3. Open http://127.0.0.1:5050 in your browser

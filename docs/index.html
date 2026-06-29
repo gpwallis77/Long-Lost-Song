@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Long Lost Song — Find DAW projects by lyrics</title>
+  <meta name="description" content="Search Logic, GarageBand, and other DAW projects on your Mac by lyrics you remember.">
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #0f1115;
+      --card: #1a1f2b;
+      --text: #f2f2f2;
+      --muted: #a8b0c0;
+      --accent: #ffb347;
+      --line: #2d3548;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: Georgia, "Times New Roman", serif;
+      background: radial-gradient(circle at top, #1b2233, var(--bg));
+      color: var(--text);
+      line-height: 1.6;
+    }
+    main {
+      max-width: 720px;
+      margin: 0 auto;
+      padding: 48px 24px 80px;
+    }
+    h1 {
+      font-size: 2.4rem;
+      margin: 0 0 8px;
+      letter-spacing: 0.02em;
+    }
+    .tagline { color: var(--muted); margin-bottom: 32px; }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      padding: 24px;
+      margin-bottom: 20px;
+    }
+    .btn {
+      display: inline-block;
+      background: var(--accent);
+      color: #1a1200;
+      text-decoration: none;
+      font-weight: bold;
+      padding: 14px 22px;
+      border-radius: 999px;
+      margin-top: 8px;
+    }
+    ol, ul { padding-left: 1.2rem; }
+    li { margin: 8px 0; }
+    code {
+      font-family: Menlo, Monaco, monospace;
+      background: #0b0d12;
+      padding: 2px 6px;
+      border-radius: 6px;
+    }
+    .note { color: var(--muted); font-size: 0.95rem; }
+    a { color: var(--accent); }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>Long Lost Song</h1>
+    <p class="tagline">Search your Logic, GarageBand, and other DAW projects by lyrics.</p>
+
+    <section class="card">
+      <h2>Download for Mac</h2>
+      <p>Everything is in one zip. No Homebrew. No setup wizard.</p>
+      <!-- Replace href with your GitHub Release download link after you upload Long-Lost-Song-mac.zip -->
+      <a class="btn" href="https://github.com/YOUR_USERNAME/long-lost-song/releases/latest">
+        Download for Mac
+      </a>
+      <p class="note">~400 MB. Apple Silicon Mac recommended.</p>
+    </section>
+
+    <section class="card">
+      <h2>How to use</h2>
+      <ol>
+        <li>Download and unzip <code>Long-Lost-Song-mac.zip</code>.</li>
+        <li>Right-click <code>Long Lost Song.app</code> → <strong>Open</strong> → <strong>Open</strong>.</li>
+        <li>If Terminal does not open, see <a href="https://github.com/YOUR_USERNAME/long-lost-song#run-the-mac-app">manual start steps</a>.</li>
+        <li>Open <code>http://127.0.0.1:5050</code> in your browser.</li>
+        <li>Search for lyrics you remember.</li>
+      </ol>
+    </section>
+
+    <section class="card">
+      <h2>Developers</h2>
+      <p>Source code and build instructions are on
+        <a href="https://github.com/YOUR_USERNAME/long-lost-song">GitHub</a>.</p>
+    </section>
+  </main>
+</body>
+</html>
